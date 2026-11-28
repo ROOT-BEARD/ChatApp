@@ -3,4 +3,5 @@
     <string name="sign_up">Sign Up</string>
     <string name="sign_in">Sign In</string>
     <string name="comfrim_password">Comfrim Password</string>
+    <string name="type_a_message">Type a message</string>
 </resources>
