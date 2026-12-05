@@ -38,6 +38,10 @@ public class ChatActivity extends AppCompatActivity {
     private PreferenceManager preferenceManager;
     private FirebaseFirestore database;
 
+    /**
+     * entry point of the class
+     * @param savedInstanceState
+     */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -50,6 +54,9 @@ public class ChatActivity extends AppCompatActivity {
 
     }
 
+    /**
+     *initializes the preference manager, messages, chat adapter, and database.
+     */
     private void init(){
         preferenceManager = new PreferenceManager(getApplicationContext());
         chatMessages = new ArrayList<>();
@@ -62,18 +69,27 @@ public class ChatActivity extends AppCompatActivity {
         database = FirebaseFirestore.getInstance();
     }
 
+    /**
+     * sends a message
+     */
     private void sendMessage(){
+        //creates a hash map to hold the message
         HashMap<String, Object> message = new HashMap<>();
+        //add the data of the message
         message.put(Constants.KEY_SENDER_ID, preferenceManager.getString(Constants.KEY_USER_ID));
-        message.put(Constants.KEY_RECEIVER_ID, reciverUser.id);yes
+        message.put(Constants.KEY_RECEIVER_ID, reciverUser.id);
 
         message.put(Constants.KEY_MESSAGE, binding.inputMessage.getText().toString());
         message.put(Constants.KEY_TIMESTAMP, new Date());
-
+        //add the message to the database and clear the edit text
         database.collection(Constants.KEY_COLLECTION_CHAT).add(message);
         binding.inputMessage.setText(null);
     }
 
+    /**
+     * listens for any message changes in the database, updates the
+     * chat when any are found
+     */
     private void ListenMessage(){
         database.collection(Constants.KEY_COLLECTION_CHAT)
                 .whereEqualTo(Constants.KEY_SENDER_ID,
@@ -90,6 +106,9 @@ public class ChatActivity extends AppCompatActivity {
 
     }
 
+    /**
+     *listens for updates in the table, and updates the chat messages list keeping the messages in order by date
+     */
     private final EventListener<QuerySnapshot> eventListener = ((value, error) -> {
        if(error != null){
            return;
@@ -122,22 +141,36 @@ public class ChatActivity extends AppCompatActivity {
        binding.progressBar.setVisibility(View.GONE);
     });
 
+    /**
+     * @param encodedImage the encoded string image
+     * @return a bitmap image
+     */
     private Bitmap getBitmapFromEncodedString(String encodedImage){
         byte[] bytes = Base64.decode(encodedImage, Base64.DEFAULT);
         return BitmapFactory.decodeByteArray(bytes, 0, bytes.length);
     }
 
+    /**
+     * get the details of the other user in chat
+     */
     private void loadReceiverDetails(){
         reciverUser = (User) getIntent().getSerializableExtra(Constants.KEY_USER);
         binding.textName.setText(reciverUser.name);
     }
 
+    /**
+     * set the back button to got back and the send message to send a message
+     */
     private void setListeners(){
         binding.imageBack.setOnClickListener(v -> onBackPressed());
 
         binding.layoutSend.setOnClickListener(v -> sendMessage());
     }
 
+    /**
+     * @param date the date
+     * @return a formated date string
+     */
     private String getReadableDateTime(Date date){
         return new SimpleDateFormat("MMM dd, yyyy - hh:mm a",
                 Locale.getDefault()).format(date);
